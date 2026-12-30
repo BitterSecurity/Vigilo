@@ -17,8 +17,10 @@ const AgentPermissionSchema = z.object({
 
 export const BuiltinAuditorNameSchema = z.enum([
   "vigilo",
+  "quaestor",
   "explorator",
   "speculator",
+  "faber",
   "reentrancy-auditor",
   "oracle-auditor",
   "access-control-auditor",
@@ -75,8 +77,10 @@ export const AuditorOverrideConfigSchema = z.object({
 
 export const AuditorOverridesSchema = z.object({
   vigilo: AuditorOverrideConfigSchema.optional(),
+  quaestor: AuditorOverrideConfigSchema.optional(),
   "explorator": AuditorOverrideConfigSchema.optional(),
   "speculator": AuditorOverrideConfigSchema.optional(),
+  faber: AuditorOverrideConfigSchema.optional(),
   "reentrancy-auditor": AuditorOverrideConfigSchema.optional(),
   "oracle-auditor": AuditorOverrideConfigSchema.optional(),
   "access-control-auditor": AuditorOverrideConfigSchema.optional(),

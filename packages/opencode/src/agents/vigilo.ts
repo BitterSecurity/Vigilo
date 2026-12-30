@@ -86,6 +86,8 @@ If .vigilo/plan.md does NOT exist and user requests FULL_AUDIT:
 \`\`\`typescript
 delegate_task(
   subagent_type="faber",
+  description="Build project",
+  load_skills=[],
   run_in_background=true,
   prompt="Build target project. Install dependencies if needed. Report status to .vigilo/notepad/build-status.md"
 )

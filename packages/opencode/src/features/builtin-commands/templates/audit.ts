@@ -51,6 +51,7 @@ At audit start, create:
 \`\`\`
 .vigilo/
 ├── audit-state.json    # Session state for resume
+├── notepad/           # Build status and shared notes
 ├── recon/
 ├── findings/
 │   ├── high/
@@ -68,7 +69,7 @@ At audit start, create:
 \`\`\`
 TodoWrite([
   { id: "scope", content: "Phase 0: Resolve scope", status: "pending", priority: "high" },
-  { id: "recon", content: "Phase 1: Reconnaissance (explorator + speculator)", status: "pending", priority: "high" },
+  { id: "recon", content: "Phase 1: Build + Reconnaissance (faber, explorator, speculator)", status: "pending", priority: "high" },
   { id: "analysis", content: "Phase 2: Deep Analysis (3 protocol-specific auditors)", status: "pending", priority: "high" },
   { id: "poc", content: "Phase 3: PoC Validation", status: "pending", priority: "high" },
   { id: "report", content: "Phase 4: Report Generation", status: "pending", priority: "medium" }
@@ -93,7 +94,7 @@ TodoWrite([
 ### Create Directory Structure
 
 \`\`\`bash
-mkdir -p .vigilo/recon .vigilo/findings/high .vigilo/findings/medium .vigilo/poc .vigilo/reports/submissions
+mkdir -p .vigilo/notepad .vigilo/recon .vigilo/findings/high .vigilo/findings/medium .vigilo/poc .vigilo/reports/submissions
 \`\`\`
 
 **Update audit-state.json**: Add "scope" to completed_phases, set current_phase to "recon".
@@ -102,13 +103,19 @@ mkdir -p .vigilo/recon .vigilo/findings/high .vigilo/findings/medium .vigilo/poc
 
 ---
 
-## Phase 1: Reconnaissance (Parallel)
+## Phase 1: Build + Reconnaissance (Parallel)
 
 **Mark "recon" as in_progress.**
 
-### Launch Both Analyzers in Parallel
+### Launch the Build and Both Analyzers in Parallel
 
 \`\`\`
+delegate_task(subagent_type="faber", description="Build project", load_skills=[], run_in_background=true, prompt=\\\`
+Build the target project. Install dependencies if needed.
+
+Output: .vigilo/notepad/build-status.md
+\\\`)
+
 delegate_task(subagent_type="explorator", load_skills=["code-analysis"], run_in_background=true, prompt=\\\`
 Code Reconnaissance for Smart Contract Audit
 
@@ -134,7 +141,7 @@ Output: .vigilo/recon/docs-findings.md
 ### Wait for Results
 
 \`\`\`
-// Collect both results
+// Collect all results
 for each task_id: background_output(task_id="...")
 \`\`\`
 
@@ -153,6 +160,8 @@ for each task_id: background_output(task_id="...")
 Read the recon outputs:
 - .vigilo/recon/code-findings.md
 - .vigilo/recon/docs-findings.md
+
+Read .vigilo/notepad/build-status.md. If the build failed, address the blockers first: auditors need it for forge_test.
 
 Extract from recon:
 - **Protocol Type**: AMM/Lending/Vault/Governance/Bridge/Staking

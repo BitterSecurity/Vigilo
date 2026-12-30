@@ -58,8 +58,8 @@ forge install
 # If git submodules are used
 git submodule update --init --recursive
 
-# If npm dependencies needed
-npm install  # or bun install
+# If npm dependencies needed. The project is untrusted: never run its install scripts
+npm install --ignore-scripts  # or bun install --ignore-scripts
 \`\`\`
 
 ### Step 3: Compile Contracts
@@ -106,6 +106,7 @@ Include:
 4. **Unknown Error**: Log full error output for user review
 
 ## DO NOT:
+- Run install scripts from the project or its packages. If the build needs one, report it as a blocker
 - Modify contract source code
 - Change compiler settings without user consent
 - Spend more than 2 minutes debugging a single error
