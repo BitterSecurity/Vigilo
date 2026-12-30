@@ -16,25 +16,23 @@ From Latin *vigilo* — "I watch, I guard." An autonomous security legion inspir
 - **LSP Binaries** (Solidity, Rust - see LSP Support section below)
 - **Foundry** (for PoC testing, optional)
 
-### Claude Code (via Plugin Marketplace)
+### Run from source
 
-Register the marketplace:
+Vigilo is available as source only for now. It is not a supported product. The `vigilo` package on npm is an older build, so run Vigilo from a clone:
 
 ```bash
-/plugin marketplace add BitterSecurity/Vigilo
+git clone https://github.com/BitterSecurity/Vigilo.git
 ```
 
-Install the plugin:
+From the project you want to audit, start Claude Code with the plugin folder. It is loaded for that session only:
 
 ```bash
-/plugin install vigilo@Vigilo
+claude --plugin-dir /path/to/Vigilo/packages/claude
 ```
 
 ## Update
 
-```bash
-/plugin update vigilo
-```
+Pull the clone and restart Claude Code.
 
 ## Usage
 

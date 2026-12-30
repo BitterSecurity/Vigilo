@@ -1,42 +1,33 @@
 # Installation Guide
 
+Vigilo is available as source only for now. It is not a supported product. The `vigilo` package on npm is an older build, so run Vigilo from a clone:
+
+```bash
+git clone https://github.com/BitterSecurity/Vigilo.git
+```
+
 ## Prerequisites
 
-- **Node.js** v18+ (for OpenCode plugin)
+- **[Bun](https://bun.sh)** (to build the OpenCode plugin)
+- **Node.js** v18+ (for the Claude Code language server scripts)
 - **Foundry** (for PoC testing) - [Installation](https://book.getfoundry.sh/getting-started/installation)
 
 ## Claude Code
 
-### Via Plugin Marketplace (Recommended)
+From the project you want to audit, start Claude Code with the plugin folder. It is loaded for that session only:
 
 ```bash
-# Register the marketplace
-/plugin marketplace add BitterSecurity/Vigilo
-
-# Install the plugin
-/plugin install vigilo
+claude --plugin-dir /path/to/Vigilo/packages/claude
 ```
 
-### Manual Installation
+## OpenCode 1.x
 
-1. Clone this repository
-2. Navigate to `packages/claude`
-3. Follow Claude Code plugin installation instructions
-
-## OpenCode
-
-### From Source
+Build the plugin with [Bun](https://bun.sh):
 
 ```bash
-# Clone repository
-git clone https://github.com/BitterSecurity/Vigilo.git
-cd vigilo/packages/opencode
-
-# Install dependencies
-npm install
-
-# Build
-npm run build
+cd Vigilo/packages/opencode
+bun install
+bun run build
 ```
 
 ### Configure OpenCode
@@ -45,9 +36,12 @@ Add to your OpenCode config (`~/.config/opencode/opencode.json` or project's `op
 
 ```json
 {
-  "plugin": ["file:///absolute/path/to/vigilo/packages/opencode/dist/index.js"]
+  "model": "anthropic/claude-sonnet-4-5",
+  "plugin": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
+
+Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
 
 ### Per-Project Configuration
 
@@ -72,7 +66,7 @@ For contributors developing Vigilo locally.
 
 ```bash
 git clone https://github.com/BitterSecurity/Vigilo.git
-cd vigilo/packages/opencode
+cd Vigilo/packages/opencode
 bun install
 bun link
 ```
@@ -95,7 +89,7 @@ Replace with your actual path.
 
 **Terminal 1** - Watch mode (auto-rebuild on changes):
 ```bash
-cd vigilo/packages/opencode
+cd Vigilo/packages/opencode
 bun run dev
 ```
 
@@ -112,18 +106,7 @@ After modifying source files, restart OpenCode to load the updated plugin.
 |------|---------|
 | Build once | `bun run build` |
 | Watch mode | `bun run dev` |
-| Test CLI directly | `bun src/cli/index.ts install` |
 | Run diagnostics | `bun src/cli/index.ts doctor --verbose` |
-
-### Restore Production Mode
-
-Run the installer again to switch back to the published package:
-
-```bash
-bunx vigilo install
-```
-
-This updates `opencode.json` to use `vigilo@latest`.
 
 ---
 

@@ -3,7 +3,7 @@
 ><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-hero-compact.webp"><img align="top" src="assets/readme/vigilo-hero.webp" width="100%" alt="Vigilo by Bitter Security. Source only. An auditing agent for Web3 smart contracts. From Latin: I watch, I guard."></picture></a
 ><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-install-compact.webp"><img align="top" src="assets/readme/vigilo-nav-install.webp" width="20%" alt="Install"></picture></a
 ><a href="findings/cantina-rounding-accumulation.md"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-finding-compact.webp"><img align="top" src="assets/readme/vigilo-nav-finding.webp" width="20%" alt="Finding"></picture></a
-><a href="https://www.npmjs.com/package/vigilo"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-npm-compact.webp"><img align="top" src="assets/readme/vigilo-nav-npm.webp" width="20%" alt="npm"></picture></a
+><a href="#usage"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-usage-compact.webp"><img align="top" src="assets/readme/vigilo-nav-usage.webp" width="20%" alt="Usage"></picture></a
 ><a href="packages/bench"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-benchmark-compact.webp"><img align="top" src="assets/readme/vigilo-nav-benchmark.webp" width="20%" alt="Benchmark"></picture></a
 ><a href="https://discord.gg/TZUYsZgrRG"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-nav-discord-compact.webp"><img align="top" src="assets/readme/vigilo-nav-discord.webp" width="20%" alt="Discord"></picture></a
 ><a href="#what-is-vigilo"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-about-compact.webp"><img align="top" src="assets/readme/vigilo-about.webp" width="100%" alt="Find the vulnerability before the attacker does. Vigilo runs inside OpenCode or Claude Code, sends specialist agents over a codebase in parallel and backs its findings with proofs of concept."></picture></a
@@ -11,7 +11,7 @@
 ><a href="#usage"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-audit-compact.webp"><img align="top" src="assets/readme/vigilo-audit.webp" width="100%" alt="One audit: scope, recon, deep analysis, proof of concept, report"></picture></a
 ><a href="findings/cantina-rounding-accumulation.md"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-finding-compact.webp"><img align="top" src="assets/readme/vigilo-finding.webp" width="100%" alt="From a live contest: a High severity rounding bug, reported on Cantina as #690 and closed as a duplicate of a confirmed finding. Read the report."></picture></a
 ><a href="#features"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-classes-compact.webp"><img align="top" src="assets/readme/vigilo-classes.webp" width="100%" alt="Looks for reentrancy, oracle, access control, flash loan, logic, DeFi, token and cross-chain issues in Solidity, Vyper, Cairo and Rust"></picture></a
-><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-start-compact.webp"><img align="top" src="assets/readme/vigilo-start.webp" width="100%" alt="Install for OpenCode or Claude Code. The commands can be copied from the text below."></picture></a
+><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-start-compact.webp"><img align="top" src="assets/readme/vigilo-start.webp" width="100%" alt="Run from source with Claude Code or OpenCode 1.x. Source only for now, not a supported product. The commands can be copied from the text below."></picture></a
 ><a href="#development"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-contribute-compact.webp"><img align="top" src="assets/readme/vigilo-contribute.webp" width="33.333%" alt="Contribute"></picture></a
 ><a href="https://github.com/BitterSecurity/Vigilo/issues"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-report-compact.webp"><img align="top" src="assets/readme/vigilo-report.webp" width="33.333%" alt="Report a bug"></picture></a
 ><a href="mailto:catower917@gmail.com"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-license-compact.webp"><img align="top" src="assets/readme/vigilo-license.webp" width="33.333%" alt="Commercial license"></picture></a
@@ -20,36 +20,49 @@
 
 ## Installation
 
-### OpenCode
-
-### For LLM Agents (Recommended)
-
-Paste this into your LLM agent session:
-
-```
-Install and configure vigilo by following the instructions here:
-https://raw.githubusercontent.com/BitterSecurity/Vigilo/main/packages/opencode/docs/installation.md
-```
-
-### Manual Install
+Vigilo is available as source only for now. It is not a supported product. The `vigilo` package on npm is an older build, so run Vigilo from a clone:
 
 ```bash
-bunx vigilo install
+git clone https://github.com/BitterSecurity/Vigilo.git
 ```
 
 ### Claude Code
 
+From the project you want to audit, start Claude Code with the plugin folder. It is loaded for that session only:
+
 ```bash
-/plugin marketplace add BitterSecurity/Vigilo
-/plugin install vigilo@Vigilo
+claude --plugin-dir /path/to/Vigilo/packages/claude
 ```
 
-See the full [Installation Guide](./packages/opencode/docs/installation.md) for more options.
+### OpenCode 1.x
+
+Build the plugin with [Bun](https://bun.sh):
+
+```bash
+cd Vigilo/packages/opencode
+bun install
+bun run build
+```
+
+Then add the folder to `~/.config/opencode/opencode.json`, or to `opencode.json` in your project:
+
+```json
+{
+  "model": "anthropic/claude-sonnet-4-5",
+  "plugin": ["/path/to/Vigilo/packages/opencode"]
+}
+```
+
+Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
+
+See the [Installation Guide](./docs/installation.md) for per-project settings and language servers.
 
 ## Usage
 
 ```bash
 cd my-solidity-project
+
+# Start OpenCode, or Claude Code with the plugin folder
 opencode
 
 # Start audit
@@ -127,8 +140,8 @@ Real vulnerabilities found by Vigilo in live audit contests.
 
 | Platform | Package | Status |
 |----------|---------|--------|
-| [OpenCode](https://github.com/anomalyco/opencode) | [`packages/opencode`](./packages/opencode) | ⭐ **Recommended** |
-| [Claude Code](https://claude.ai/code) | [`packages/claude`](./packages/claude) | Stable |
+| [OpenCode](https://github.com/anomalyco/opencode) | [`packages/opencode`](./packages/opencode) | Source only, OpenCode 1.x |
+| [Claude Code](https://claude.ai/code) | [`packages/claude`](./packages/claude) | Source only |
 
 > **Why OpenCode?** More flexibility with model selection, better plugin extensibility, and cost-effective auditing with configurable models per auditor.
 
@@ -155,8 +168,11 @@ Real vulnerabilities found by Vigilo in live audit contests.
 Measure Vigilo's audit accuracy against verified security reports from Code4rena, Sherlock, and Cantina.
 
 ```bash
+cd packages/bench
+bun install
+
 # Run full benchmark pipeline
-bunx vigilo-bench sherlock_cork-protocol_2025_01 -w -v
+bun src/cli.ts sherlock_cork-protocol_2025_01 -w -v
 ```
 
 **Pipeline:** checkout → audit → score → report
@@ -172,22 +188,22 @@ See [`packages/bench`](./packages/bench) for full documentation.
 ### Troubleshooting
 
 ```bash
-bunx vigilo doctor
-bunx vigilo doctor --verbose
+cd packages/opencode
+bun src/cli/index.ts doctor --verbose
 ```
 
 | Issue | Solution |
 |-------|----------|
 | OpenCode not found | Install from https://github.com/anomalyco/opencode |
 | Foundry not found | `curl -L https://foundry.paradigm.xyz \| bash && foundryup` |
-| Vigilo not registered | Run `bunx vigilo install` again |
+| Vigilo not registered | Check the plugin path and the default `model` in `opencode.json` |
 
 #### Uninstallation
 
 1. Remove the plugin from your OpenCode config:
 
 ```bash
-# Edit ~/.config/opencode/opencode.json and remove "vigilo" from the plugin array
+# Edit ~/.config/opencode/opencode.json and remove the Vigilo path from the plugin array
 ```
 
 2. Remove configuration files:
@@ -216,7 +232,7 @@ For contributors working on Vigilo itself.
 
 ```bash
 git clone https://github.com/BitterSecurity/Vigilo.git
-cd vigilo/packages/opencode
+cd Vigilo/packages/opencode
 bun install
 bun link
 ```
@@ -247,16 +263,7 @@ bun run dev
 |------|---------|
 | Build | `bun run build` |
 | Watch mode | `bun run dev` |
-| Test CLI | `bun src/cli/index.ts install` |
 | Run doctor | `bun src/cli/index.ts doctor --verbose` |
-
-#### Restore Production Mode
-
-```bash
-bunx vigilo install
-```
-
-This resets the plugin path to `vigilo@latest`.
 
 </details>
 
@@ -270,8 +277,6 @@ This resets the plugin path to `vigilo@latest`.
 
 Commercial licensing: catower917@gmail.com
 
-[![npm version](https://img.shields.io/npm/v/vigilo?color=cb3837&labelColor=black&logo=npm&style=flat-square)](https://www.npmjs.com/package/vigilo)
-[![GitHub Release](https://img.shields.io/github/v/release/BitterSecurity/Vigilo?color=369eff&labelColor=black&logo=github&style=flat-square)](https://github.com/BitterSecurity/Vigilo/releases)
 [![GitHub Stars](https://img.shields.io/github/stars/BitterSecurity/Vigilo?color=ffcb47&labelColor=black&style=flat-square)](https://github.com/BitterSecurity/Vigilo/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/BitterSecurity/Vigilo?color=ff80eb&labelColor=black&style=flat-square)](https://github.com/BitterSecurity/Vigilo/issues)
 [![License](https://img.shields.io/badge/license-BSL--1.1-white?labelColor=black&style=flat-square)](https://github.com/BitterSecurity/Vigilo/blob/main/LICENSE)
