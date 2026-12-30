@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { ALLOWED_AGENTS, CALL_VIGILO_AGENT_DESCRIPTION } from "./constants"
 import type { CallVigiloAgentArgs } from "./types"
+import type { ToolSpec } from "../spec"
 import type { BackgroundManager } from "../../features/background-agent"
 import { log, getAgentToolRestrictions, includesCaseInsensitive } from "../../shared"
 import { consumeNewMessages } from "../../shared/session-cursor"
@@ -31,16 +32,13 @@ type ToolContextWithMetadata = {
   metadata?: (input: { title?: string; metadata?: Record<string, unknown> }) => void
 }
 
-export function createCallVigiloAgent(
-  ctx: PluginInput,
-  backgroundManager: BackgroundManager
-): ToolDefinition {
+export function callVigiloAgentSpec(): ToolSpec {
   const agentDescriptions = ALLOWED_AGENTS.map(
     (name) => `- ${name}: Specialized agent for ${name} tasks`
   ).join("\n")
   const description = CALL_VIGILO_AGENT_DESCRIPTION.replace("{agents}", agentDescriptions)
 
-  return tool({
+  return {
     description,
     args: {
       description: tool.schema.string().describe("A short (3-5 words) description of the task"),
@@ -53,7 +51,17 @@ export function createCallVigiloAgent(
         .describe("REQUIRED. true: run asynchronously (use background_output to get results), false: run synchronously and wait for completion"),
       session_id: tool.schema.string().describe("Existing Task session to continue").optional(),
     },
-    async execute(args: CallVigiloAgentArgs, toolContext) {
+  }
+}
+
+export function createCallVigiloAgent(
+  ctx: PluginInput,
+  backgroundManager: BackgroundManager
+): ToolDefinition {
+  return tool({
+    ...callVigiloAgentSpec(),
+    async execute(input, toolContext) {
+      let args = input as unknown as CallVigiloAgentArgs
       const toolCtx = toolContext as ToolContextWithMetadata
       log(`[call_vigilo_agent] Starting with agent: ${args.subagent_type}, background: ${args.run_in_background}`)
 

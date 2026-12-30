@@ -53,8 +53,12 @@ function ensureConfigDir(): void {
 
 type ConfigFormat = "json" | "jsonc" | "none"
 
+type PluginEntry = string | [string, unknown] | { package: string }
+
 interface OpenCodeConfig {
   plugin?: string[]
+  /** OpenCode 2 */
+  plugins?: PluginEntry[]
   [key: string]: unknown
 }
 
@@ -310,6 +314,14 @@ function detectProvidersFromVigiloConfig(): { hasOpenAI: boolean; hasOpencodeZen
   }
 }
 
+/** Finds the package, or a clone of it, in either version's plugin list. */
+export function hasVigilo(config: { plugin?: PluginEntry[]; plugins?: PluginEntry[] }): boolean {
+  return [...(config.plugin ?? []), ...(config.plugins ?? [])].some((entry) => {
+    const name = typeof entry === "string" ? entry : Array.isArray(entry) ? entry[0] : entry.package
+    return /(^|[\\/])vigilo([\\/@-]|$)/i.test(name)
+  })
+}
+
 export function detectCurrentConfig(): DetectedConfig {
   const result: DetectedConfig = {
     isInstalled: false,
@@ -332,12 +344,7 @@ export function detectCurrentConfig(): DetectedConfig {
     return result
   }
 
-  const plugins = config.plugin ?? []
-  result.isInstalled = plugins.some((p) => 
-    p.startsWith(PACKAGE_NAME) || 
-    p.includes(`/${PACKAGE_NAME}`) ||
-    p.includes(`\\${PACKAGE_NAME}`)
-  )
+  result.isInstalled = hasVigilo(config)
 
   if (!result.isInstalled) {
     return result

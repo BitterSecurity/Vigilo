@@ -1,7 +1,9 @@
 import { spawn } from "bun"
+import { projectDirectory } from "../../shared/project-directory"
 
 export async function runCommand(cmdArgs: string[]): Promise<{ stdout: string; stderr: string; exitCode: number }> {
   const proc = spawn(cmdArgs, {
+    cwd: projectDirectory(),
     stdout: "pipe",
     stderr: "pipe",
   })

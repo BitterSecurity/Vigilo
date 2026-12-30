@@ -39,6 +39,7 @@ export interface CreateBuiltinAgentsOptions {
   agentOverrides?: AuditorOverrides
   systemDefaultModel?: string
   client?: unknown
+  availableModels?: Set<string>
 }
 
 export async function createBuiltinAgents(
@@ -51,7 +52,7 @@ export async function createBuiltinAgents(
     client,
   } = options
 
-  const availableModels = client ? await fetchAvailableModels(client) : new Set<string>()
+  const availableModels = options.availableModels ?? (client ? await fetchAvailableModels(client) : new Set<string>())
 
   const result: Record<string, AgentConfig> = {}
   const availableAuditors: AvailableAuditor[] = []

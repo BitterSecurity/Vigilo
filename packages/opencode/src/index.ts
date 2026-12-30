@@ -45,9 +45,11 @@ import {
   mergeSkills,
 } from "./features/opencode-skill-loader"
 import { getBuiltinSkills } from "./features/builtin-skills"
+import { loadPackagedSkills } from "./features/opencode-skill-loader/packaged"
 import { loadVigiloConfig } from "./plugin-config"
 import { createModelCacheState } from "./plugin-state"
 import { createConfigHandler } from "./plugin-handlers"
+import { setup } from "./v2"
 
 const VigiloPlugin: Plugin = async (ctx) => {
   log("[vigilo] ENTRY - plugin loading", { directory: ctx.directory })
@@ -118,7 +120,7 @@ const VigiloPlugin: Plugin = async (ctx) => {
     discoverOpencodeGlobalSkills(),
     discoverOpencodeProjectSkills(),
   ])
-  const mergedSkills = mergeSkills(builtinSkills, undefined, [], globalSkills, [], projectSkills)
+  const mergedSkills = mergeSkills(builtinSkills, undefined, await loadPackagedSkills(), globalSkills, [], projectSkills)
   
   const skillMcpManager = new SkillMcpManager()
   const getSessionIDForMcp = () => getMainSessionID() || ""
@@ -263,4 +265,5 @@ const VigiloPlugin: Plugin = async (ctx) => {
   return hooks
 }
 
-export default VigiloPlugin
+/** OpenCode 1 calls `server`, OpenCode 2 calls `setup`. */
+export default { id: "vigilo", server: VigiloPlugin, setup }

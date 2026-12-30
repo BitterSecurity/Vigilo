@@ -46,7 +46,7 @@ async function checkVigiloPlugin(): Promise<CheckResult> {
       name: "Vigilo Plugin",
       status: "fail",
       message: "Vigilo not registered in opencode.json",
-      details: ["Run: bunx vigilo install"],
+      details: ["See https://github.com/BitterSecurity/Vigilo/blob/main/docs/installation.md"],
     }
   }
 

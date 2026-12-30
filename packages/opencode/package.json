@@ -67,6 +67,7 @@
   "devDependencies": {
     "@opencode-ai/plugin": "^1.1.19",
     "@opencode-ai/sdk": "^1.1.19",
+    "@opencode/plugin": "^2.7.0",
     "@types/adm-zip": "^0.5.7",
     "@types/bun": "latest",
     "@types/js-yaml": "^4.0.9",

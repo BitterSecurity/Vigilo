@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import type { BackgroundManager, BackgroundTask } from "../../features/background-agent"
 import type { BackgroundTaskArgs, BackgroundOutputArgs, BackgroundCancelArgs } from "./types"
+import type { ToolSpec } from "../spec"
 import { BACKGROUND_TASK_DESCRIPTION, BACKGROUND_OUTPUT_DESCRIPTION, BACKGROUND_CANCEL_DESCRIPTION } from "./constants"
 import { findNearestMessageWithFields, findFirstMessageWithAgent, MESSAGE_STORAGE } from "../../features/hook-message-injector"
 import { getSessionAgent } from "../../features/claude-code-session-state"
@@ -317,15 +318,20 @@ Session ID: ${task.sessionID}
 ${textContent || "(No text output)"}`
 }
 
+export const backgroundOutputSpec: ToolSpec = {
+  description: BACKGROUND_OUTPUT_DESCRIPTION,
+  args: {
+    task_id: tool.schema.string().describe("Task ID to get output from"),
+    block: tool.schema.boolean().optional().describe("Wait for completion (default: false). System notifies when done, so blocking is rarely needed."),
+    timeout: tool.schema.number().optional().describe("Max wait time in ms (default: 60000, max: 600000)"),
+  },
+}
+
 export function createBackgroundOutput(manager: BackgroundManager, client: OpencodeClient): ToolDefinition {
   return tool({
-    description: BACKGROUND_OUTPUT_DESCRIPTION,
-    args: {
-      task_id: tool.schema.string().describe("Task ID to get output from"),
-      block: tool.schema.boolean().optional().describe("Wait for completion (default: false). System notifies when done, so blocking is rarely needed."),
-      timeout: tool.schema.number().optional().describe("Max wait time in ms (default: 60000, max: 600000)"),
-    },
-    async execute(args: BackgroundOutputArgs) {
+    ...backgroundOutputSpec,
+    async execute(input) {
+      const args = input as unknown as BackgroundOutputArgs
       try {
         const task = manager.getTask(args.task_id)
         if (!task) {
@@ -383,13 +389,17 @@ export function createBackgroundOutput(manager: BackgroundManager, client: Openc
   })
 }
 
+export const backgroundCancelSpec: ToolSpec = {
+  description: BACKGROUND_CANCEL_DESCRIPTION,
+  args: {
+    taskId: tool.schema.string().optional().describe("Task ID to cancel (required if all=false)"),
+    all: tool.schema.boolean().optional().describe("Cancel all running background tasks (default: false)"),
+  },
+}
+
 export function createBackgroundCancel(manager: BackgroundManager, client: OpencodeClient): ToolDefinition {
   return tool({
-    description: BACKGROUND_CANCEL_DESCRIPTION,
-    args: {
-      taskId: tool.schema.string().optional().describe("Task ID to cancel (required if all=false)"),
-      all: tool.schema.boolean().optional().describe("Cancel all running background tasks (default: false)"),
-    },
+    ...backgroundCancelSpec,
     async execute(args: BackgroundCancelArgs, toolContext) {
       try {
         const cancelAll = args.all === true
