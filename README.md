@@ -59,7 +59,7 @@ opencode
 /poc .vigilo/findings/high/H-01-reentrancy.md
 ```
 
-<details>
+<details open>
 <summary><b>What is Vigilo?</b></summary>
 <br>
 
@@ -109,7 +109,7 @@ Real vulnerabilities found by Vigilo in live audit contests.
 
 </details>
 
-<details>
+<details open>
 <summary><b>Features, platforms and output</b></summary>
 <br>
 
@@ -204,7 +204,7 @@ opencode --version
 
 </details>
 
-<details>
+<details open>
 <summary><b>Development</b></summary>
 <br>
 
