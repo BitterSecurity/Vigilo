@@ -7,7 +7,7 @@
 | **Contest** | Cantina |
 | **Number** | #690 |
 | **Severity** | 🔴 High |
-| **Status** | ✅ Accepted |
+| **Status** | Duplicate of confirmed finding #71 |
 | **Likelihood** | High |
 | **Impact** | High |
 | **Created by** | minseok (Vigilo) |

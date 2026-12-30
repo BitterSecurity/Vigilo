@@ -54,7 +54,7 @@ Real vulnerabilities found by Vigilo in live audit contests.
 </p>
 
 <p align="center">
-  <em>Cantina — Ceiling Rounding Accumulation (High, Accepted)</em>
+  <em>Cantina — Ceiling Rounding Accumulation (High, duplicate of confirmed finding #71)</em>
   <br>
   <a href="./findings/cantina-rounding-accumulation.md">View full report</a>
 </p>
