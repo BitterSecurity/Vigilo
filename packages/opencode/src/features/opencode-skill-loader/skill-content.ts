@@ -1,5 +1,6 @@
 import { getBuiltinSkills } from "../builtin-skills/skills"
 import { discoverSkills } from "./loader"
+import { loadPackagedSkills } from "./packaged"
 import type { LoadedSkill } from "./types"
 import { parseFrontmatter } from "../../shared/frontmatter"
 import { readFileSync } from "node:fs"
@@ -20,9 +21,13 @@ function clearSkillCache(): void {
 async function getAllSkills(): Promise<LoadedSkill[]> {
 	if (cachedSkills) return cachedSkills
 
-	const [discoveredSkills] = await Promise.all([
+	const [installedSkills, packagedSkills] = await Promise.all([
 		discoverSkills({ includeClaudeCodePaths: true }),
+		loadPackagedSkills(),
 	])
+	// Installed copies come first, so a user's edits win over the packaged version.
+	const installedNames = new Set(installedSkills.map((s) => s.name))
+	const discoveredSkills = [...installedSkills, ...packagedSkills.filter((s) => !installedNames.has(s.name))]
 	
 	const builtinSkillDefs = getBuiltinSkills()
 

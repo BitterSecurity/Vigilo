@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import type { BackgroundManager } from "../../features/background-agent"
 import type { DelegateTaskArgs } from "./types"
+import type { ToolSpec } from "../spec"
 
 import { findNearestMessageWithFields, findFirstMessageWithAgent, MESSAGE_STORAGE } from "../../features/hook-message-injector"
 import { resolveMultipleSkillsAsync } from "../../features/opencode-skill-loader/skill-content"
@@ -136,9 +137,7 @@ export function buildSystemContent(input: BuildSystemContentInput): string | und
   return parts.length > 0 ? parts.join("\n\n") : undefined
 }
 
-export function createDelegateTask(options: DelegateTaskToolOptions): ToolDefinition {
-  const { manager, client, directory, onSyncSessionCreated } = options
-
+export function delegateTaskSpec(): ToolSpec {
   const categoryNames = Object.keys(AUDIT_CATEGORIES)
   const categoryList = categoryNames.map(name => {
     const desc = AUDIT_CATEGORY_DESCRIPTIONS[name]
@@ -165,7 +164,7 @@ ${categoryList}
 
 Prompts MUST be in English.`
 
-  return tool({
+  return {
     description,
     args: {
       load_skills: tool.schema.array(tool.schema.string()).describe("Skill names to inject. REQUIRED - pass [] if no skills needed."),
@@ -177,7 +176,16 @@ Prompts MUST be in English.`
       session_id: tool.schema.string().optional().describe("Existing Task session to continue"),
       command: tool.schema.string().optional().describe("The command that triggered this task"),
     },
-    async execute(args: DelegateTaskArgs, toolContext) {
+  }
+}
+
+export function createDelegateTask(options: DelegateTaskToolOptions): ToolDefinition {
+  const { manager, client, directory, onSyncSessionCreated } = options
+
+  return tool({
+    ...delegateTaskSpec(),
+    async execute(input, toolContext) {
+      const args = input as unknown as DelegateTaskArgs
       const ctx = toolContext as ToolContextWithMetadata
       if (args.run_in_background === undefined) {
         throw new Error(`Invalid arguments: 'run_in_background' parameter is REQUIRED. Use run_in_background=false for task delegation, run_in_background=true only for parallel exploration.`)

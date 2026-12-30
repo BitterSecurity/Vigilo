@@ -1,16 +1,7 @@
 import type { BuiltinSkill } from "./types"
 
-/**
- * Builtin skills are now installed externally via postinstall.mjs
- * to ~/.config/opencode/skills/ and discovered at runtime.
- * 
- * This file is kept minimal to reduce bundle size.
- * Inline skills backup: .backup/skills.ts.inline-backup
- * 
- * Skills are loaded via discoverSkills() in skill-content.ts
- */
+/** Vigilo's skills are files in the package's `skills` folder. See `loadPackagedSkills`. */
 
-// No inline skills - all skills are discovered from external files
 export const builtinSkills: BuiltinSkill[] = []
 
 export function getBuiltinSkills(): BuiltinSkill[] {

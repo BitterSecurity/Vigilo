@@ -20,7 +20,7 @@ From the project you want to audit, start Claude Code with the plugin folder. It
 claude --plugin-dir /path/to/Vigilo/packages/claude
 ```
 
-## OpenCode 1.x
+## OpenCode
 
 Build the plugin with [Bun](https://bun.sh):
 
@@ -36,12 +36,20 @@ Add to your OpenCode config (`~/.config/opencode/opencode.json` or project's `op
 
 ```json
 {
+  "plugins": ["/path/to/Vigilo/packages/opencode"]
+}
+```
+
+Vigilo then becomes the default agent. Its agents use the model you select in OpenCode, unless one of their preferred models is available.
+
+On OpenCode 1.18.29 or newer, name the list `plugin` and set a default `model`. Without one, Vigilo's agents and commands do not appear:
+
+```json
+{
   "model": "anthropic/claude-sonnet-4-5",
   "plugin": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
-
-Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
 
 ### Per-Project Configuration
 
@@ -77,13 +85,11 @@ Edit `~/.config/opencode/opencode.json`:
 
 ```json
 {
-  "plugin": [
-    "D:/path/to/vigilo/packages/opencode"
-  ]
+  "plugins": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
 
-Replace with your actual path.
+Replace with your actual path. On OpenCode 1 the list is named `plugin`.
 
 ### Development Workflow
 

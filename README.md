@@ -11,7 +11,7 @@
 ><a href="#usage"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-audit-compact.webp"><img align="top" src="assets/readme/vigilo-audit.webp" width="100%" alt="One audit: scope, recon, deep analysis, proof of concept, report"></picture></a
 ><a href="findings/cantina-rounding-accumulation.md"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-finding-compact.webp"><img align="top" src="assets/readme/vigilo-finding.webp" width="100%" alt="From a live contest: a High severity rounding bug, reported on Cantina as #690 and closed as a duplicate of a confirmed finding. Read the report."></picture></a
 ><a href="#features"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-classes-compact.webp"><img align="top" src="assets/readme/vigilo-classes.webp" width="100%" alt="Looks for reentrancy, oracle, access control, flash loan, logic, DeFi, token and cross-chain issues in Solidity, Vyper, Cairo and Rust"></picture></a
-><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-start-compact.webp"><img align="top" src="assets/readme/vigilo-start.webp" width="100%" alt="Run from source with Claude Code or OpenCode 1.x. Source only for now, not a supported product. The commands can be copied from the text below."></picture></a
+><a href="#installation"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-start-compact.webp"><img align="top" src="assets/readme/vigilo-start.webp" width="100%" alt="Run from source with Claude Code or OpenCode. Source only for now, not a supported product. The commands can be copied from the text below."></picture></a
 ><a href="#development"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-contribute-compact.webp"><img align="top" src="assets/readme/vigilo-contribute.webp" width="33.333%" alt="Contribute"></picture></a
 ><a href="https://github.com/BitterSecurity/Vigilo/issues"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-report-compact.webp"><img align="top" src="assets/readme/vigilo-report.webp" width="33.333%" alt="Report a bug"></picture></a
 ><a href="mailto:catower917@gmail.com"><picture><source media="(max-width: 760px)" srcset="assets/readme/vigilo-license-compact.webp"><img align="top" src="assets/readme/vigilo-license.webp" width="33.333%" alt="Commercial license"></picture></a
@@ -34,7 +34,7 @@ From the project you want to audit, start Claude Code with the plugin folder. It
 claude --plugin-dir /path/to/Vigilo/packages/claude
 ```
 
-### OpenCode 1.x
+### OpenCode
 
 Build the plugin with [Bun](https://bun.sh):
 
@@ -48,12 +48,20 @@ Then add the folder to `~/.config/opencode/opencode.json`, or to `opencode.json`
 
 ```json
 {
+  "plugins": ["/path/to/Vigilo/packages/opencode"]
+}
+```
+
+Vigilo then becomes the default agent. Its agents use the model you select in OpenCode, unless one of their preferred models is available.
+
+On OpenCode 1.18.29 or newer, name the list `plugin` and set a default `model`. Without one, Vigilo's agents and commands do not appear:
+
+```json
+{
   "model": "anthropic/claude-sonnet-4-5",
   "plugin": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
-
-Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
 
 See the [Installation Guide](./docs/installation.md) for per-project settings and language servers.
 
@@ -140,7 +148,7 @@ Real vulnerabilities found by Vigilo in live audit contests.
 
 | Platform | Package | Status |
 |----------|---------|--------|
-| [OpenCode](https://github.com/anomalyco/opencode) | [`packages/opencode`](./packages/opencode) | Source only, OpenCode 1.x |
+| [OpenCode](https://github.com/anomalyco/opencode) | [`packages/opencode`](./packages/opencode) | Source only, OpenCode 2 or 1.18.29 and newer |
 | [Claude Code](https://claude.ai/code) | [`packages/claude`](./packages/claude) | Source only |
 
 > **Why OpenCode?** More flexibility with model selection, better plugin extensibility, and cost-effective auditing with configurable models per auditor.
@@ -196,7 +204,7 @@ bun src/cli/index.ts doctor --verbose
 |-------|----------|
 | OpenCode not found | Install from https://github.com/anomalyco/opencode |
 | Foundry not found | `curl -L https://foundry.paradigm.xyz \| bash && foundryup` |
-| Vigilo not registered | Check the plugin path and the default `model` in `opencode.json` |
+| Vigilo not registered | Check the plugin path in `opencode.json`. On OpenCode 1, also set a default `model` |
 
 #### Uninstallation
 
@@ -243,9 +251,7 @@ bun link
 
 ```json
 {
-  "plugin": [
-    "D:/path/to/vigilo/packages/opencode"
-  ]
+  "plugins": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
 

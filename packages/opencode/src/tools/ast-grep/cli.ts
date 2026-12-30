@@ -9,6 +9,7 @@ import {
   DEFAULT_MAX_MATCHES,
 } from "./constants"
 import { ensureAstGrepBinary } from "./downloader"
+import { projectDirectory } from "../../shared/project-directory"
 import type { CliMatch, CliLanguage, SgResult } from "./types"
 
 export interface RunOptions {
@@ -96,6 +97,7 @@ export async function runSg(options: RunOptions): Promise<SgResult> {
   const timeout = DEFAULT_TIMEOUT_MS
 
   const proc = spawn([cliPath, ...args], {
+    cwd: projectDirectory(),
     stdout: "pipe",
     stderr: "pipe",
   })

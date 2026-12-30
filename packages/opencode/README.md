@@ -28,7 +28,7 @@ An autonomous security legion for smart contract auditing, built as an OpenCode 
 
 ### Prerequisites
 
-- [OpenCode](https://github.com/anomalyco/opencode) 1.x installed
+- [OpenCode](https://github.com/anomalyco/opencode) 2, or 1.18.29 and newer
 - [Foundry](https://book.getfoundry.sh/getting-started/installation) installed
 - [Bun](https://bun.sh)
 
@@ -52,12 +52,20 @@ Then add the folder to `~/.config/opencode/opencode.json`:
 
 ```json
 {
+  "plugins": ["/path/to/Vigilo/packages/opencode"]
+}
+```
+
+Vigilo then becomes the default agent. Its agents use the model you select in OpenCode, unless one of their preferred models is available.
+
+On OpenCode 1.18.29 or newer, name the list `plugin` and set a default `model`. Without one, Vigilo's agents and commands do not appear:
+
+```json
+{
   "model": "anthropic/claude-sonnet-4-5",
   "plugin": ["/path/to/Vigilo/packages/opencode"]
 }
 ```
-
-Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
 
 ### Install LSP Servers (Optional)
 

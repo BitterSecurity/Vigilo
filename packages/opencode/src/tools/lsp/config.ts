@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
+import { projectDirectory } from "../../shared/project-directory"
 import { BUILTIN_SERVERS, EXT_TO_LANG, LSP_INSTALL_HINTS } from "./constants"
 import type { ResolvedServer, ServerLookupResult } from "./types"
 
@@ -112,7 +113,7 @@ export function isServerInstalled(command: string[]): boolean {
     }
   }
 
-  const cwd = process.cwd()
+  const cwd = projectDirectory()
   const additionalBases = [
     join(cwd, "node_modules", ".bin"),
   ]
