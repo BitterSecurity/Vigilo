@@ -16,7 +16,7 @@ body:
       options:
         - label: I have searched existing issues to avoid duplicates
           required: true
-        - label: I am using the latest version of Vigilo
+        - label: I am using the latest commit on `main`
           required: true
         - label: I have read the [documentation](https://github.com/BitterSecurity/Vigilo#readme)
           required: true
@@ -65,10 +65,10 @@ body:
     attributes:
       label: Doctor Output
       description: |
-        Run `bunx vigilo doctor` and paste the full output below.
+        In `packages/opencode`, run `bun src/cli/index.ts doctor --verbose` and paste the full output below.
         This helps us diagnose your environment and configuration.
       placeholder: |
-        Paste the output of: bunx vigilo doctor
+        Paste the output of: bun src/cli/index.ts doctor --verbose
       render: shell
     validations:
       required: true
@@ -114,9 +114,9 @@ body:
   - type: input
     id: vigilo-version
     attributes:
-      label: Vigilo Version
-      description: Run `bunx vigilo --version` to get your version
-      placeholder: "1.0.0"
+      label: Vigilo Commit
+      description: Run `git rev-parse --short HEAD` in your Vigilo clone
+      placeholder: "1abce52"
     validations:
       required: true
 

@@ -4,6 +4,8 @@ Benchmark Vigilo's audit accuracy against Code4rena, Sherlock, and Cantina groun
 
 ## Quick Start
 
+The benchmark is run from source. In `packages/bench`, run `bun install`, then use `bun src/cli.ts` in place of `bunx vigilo-bench` in the commands below.
+
 ```bash
 # Full pipeline: checkout → audit → score → report
 bunx vigilo-bench sherlock_cork-protocol_2025_01 -w -v
@@ -103,7 +105,7 @@ cat packages/bench/data/dataset.json | jq -r '.[].project_id'
 |-------|----------|
 | Audit not starting | Run with `-w` flag to debug in TUI |
 | LLM parsing failed | Increase iterations: `--iterations 5` |
-| No findings | Check Vigilo installation: `bunx vigilo doctor` |
+| No findings | In `packages/opencode`, run `bun src/cli/index.ts doctor` |
 
 ## License
 

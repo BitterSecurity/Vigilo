@@ -2,7 +2,7 @@
   "name": "vigilo-linux-x64-musl",
   "version": "1.0.2",
   "description": "Platform-specific binary for vigilo (linux-x64-musl)",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/BitterSecurity/Vigilo"

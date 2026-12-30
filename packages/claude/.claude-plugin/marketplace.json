@@ -23,7 +23,7 @@
       },
       "homepage": "https://github.com/BitterSecurity/Vigilo",
       "repository": "https://github.com/BitterSecurity/Vigilo",
-      "license": "BSL-1.1",
+      "license": "BUSL-1.1",
       "category": "security",
       "tags": ["security", "audit", "smart-contract", "solidity", "web3", "blockchain", "defi"],
       "keywords": ["security", "audit", "smart-contract", "solidity", "rust", "cairo", "move", "web3", "blockchain", "defi", "vulnerability", "lsp"]

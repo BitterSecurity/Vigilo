@@ -28,24 +28,36 @@ An autonomous security legion for smart contract auditing, built as an OpenCode 
 
 ### Prerequisites
 
-- [OpenCode](https://github.com/anomalyco/opencode) installed
+- [OpenCode](https://github.com/anomalyco/opencode) 1.x installed
 - [Foundry](https://book.getfoundry.sh/getting-started/installation) installed
-- Node.js 18+ or Bun
+- [Bun](https://bun.sh)
 
 ### Install Plugin
 
+Vigilo is available as source only for now. It is not a supported product. The `vigilo` package on npm is an older build, so run Vigilo from a clone:
+
 ```bash
-bunx vigilo install
+git clone https://github.com/BitterSecurity/Vigilo.git
 ```
 
-Or manually:
+Build the plugin with [Bun](https://bun.sh):
 
 ```bash
-git clone https://github.com/BitterSecurity/Vigilo.git vigilo
-cd vigilo
+cd Vigilo/packages/opencode
 bun install
 bun run build
 ```
+
+Then add the folder to `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "model": "anthropic/claude-sonnet-4-5",
+  "plugin": ["/path/to/Vigilo/packages/opencode"]
+}
+```
+
+Vigilo needs a default `model`. Without one, its agents and commands do not appear. OpenCode 2 changed its plugin format and does not load Vigilo.
 
 ### Install LSP Servers (Optional)
 
