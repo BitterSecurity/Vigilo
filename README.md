@@ -98,6 +98,7 @@ Vigilo is an autonomous security legion for smart contract auditing, inspired by
 | **Quaestor** | Pre-audit interview & scope planning |
 | **Explorator** | Code reconnaissance — maps structure and flows |
 | **Speculator** | Documentation intel — extracts design and invariants |
+| **Faber** | Builds the project so findings can be tested |
 | **Centuriones** | 8 specialist auditors deployed by protocol type |
 
 <p align="center">

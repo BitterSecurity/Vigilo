@@ -25,7 +25,7 @@ describe("agents", () => {
 
   test("without any model all agents use the session's model", async () => {
     const agents = await buildAgents({ disabled_auditors: ["token-auditor"] }, new Set())
-    expect(agents.size).toBe(11)
+    expect(agents.size).toBe(12)
     expect([...agents.values()].filter((agent) => agent.model)).toEqual([])
   })
 
@@ -61,6 +61,7 @@ test("only the agents written for them get the orchestration tools", () => {
   expect(usable("vigilo")).toEqual(["delegate_task", "background_output", "todowrite", "read"])
   expect(usable("logic-auditor")).toEqual(["call_vigilo_agent", "background_output", "todowrite", "read"])
   expect(usable("explorator")).toEqual(["todowrite", "read"])
+  expect(usable("faber")).toEqual(["todowrite", "read"])
   expect(usable("general", false)).toEqual(["subagent", "read"])
 })
 

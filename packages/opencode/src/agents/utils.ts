@@ -10,6 +10,7 @@ import { createVigiloAgent, VIGILO_METADATA } from "./vigilo"
 import { createQuaestorAgent, QUAESTOR_METADATA } from "./quaestor"
 import { createExplorator, EXPLORATOR_METADATA } from "./explorator"
 import { createSpeculator, SPECULATOR_METADATA } from "./speculator"
+import { createFaber, FABER_METADATA } from "./faber"
 import {
   AUDITOR_FACTORIES,
   AUDITOR_METADATA,
@@ -60,12 +61,13 @@ export async function createBuiltinAgents(
 
   const disabledSet = new Set(disabledAgents.map(d => d.toLowerCase()))
 
-  const RECON_AGENTS: Record<string, { factory: (model?: string) => AgentConfig; metadata: AuditorPromptMetadata }> = {
+  const SUPPORT_AGENTS: Record<string, { factory: (model?: string) => AgentConfig; metadata: AuditorPromptMetadata }> = {
     "explorator": { factory: createExplorator, metadata: EXPLORATOR_METADATA },
     "speculator": { factory: createSpeculator, metadata: SPECULATOR_METADATA },
+    "faber": { factory: createFaber, metadata: FABER_METADATA },
   }
 
-  for (const [name, { factory, metadata }] of Object.entries(RECON_AGENTS)) {
+  for (const [name, { factory, metadata }] of Object.entries(SUPPORT_AGENTS)) {
     if (disabledSet.has(name.toLowerCase())) continue
 
     const override = agentOverrides[name as BuiltinAuditorName]
@@ -88,7 +90,7 @@ export async function createBuiltinAgents(
     result[name] = config
     availableAuditors.push({
       name,
-      description: config.description ?? `${name} recon agent`,
+      description: config.description ?? `${name} support agent`,
       metadata,
     })
   }

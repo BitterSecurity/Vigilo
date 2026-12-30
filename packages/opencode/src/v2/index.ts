@@ -17,7 +17,8 @@ import { adaptTool, defineTool } from "./tools"
 
 /** OpenCode 2 has its own version of these. */
 const NATIVE_TOOLS = new Set(["glob", "grep", "skill", "slashcommand"])
-const RECON_AGENTS = new Set(["explorator", "speculator"])
+/** These do one job and report back. */
+const SUPPORT_AGENTS = new Set(["explorator", "speculator", "faber"])
 const FILE_TOOLS = new Set(["read", "write", "edit"])
 
 /** Orchestration tools change how an agent works, so only the agents written for them get them. */
@@ -26,10 +27,10 @@ export function canUse(tool: string, agent: string, isVigiloAgent: boolean): boo
     case "delegate_task":
       return agent === "vigilo"
     case "call_vigilo_agent":
-      return isVigiloAgent && agent !== "vigilo" && !RECON_AGENTS.has(agent)
+      return isVigiloAgent && agent !== "vigilo" && !SUPPORT_AGENTS.has(agent)
     case "background_output":
     case "background_cancel":
-      return isVigiloAgent && !RECON_AGENTS.has(agent)
+      return isVigiloAgent && !SUPPORT_AGENTS.has(agent)
     case "todowrite":
       return isVigiloAgent
     // delegate_task replaces it, and also loads the auditor's skills.
