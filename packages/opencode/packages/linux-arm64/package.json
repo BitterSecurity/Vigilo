@@ -2,7 +2,7 @@
   "name": "vigilo-linux-arm64",
   "version": "1.0.2",
   "description": "Platform-specific binary for vigilo (linux-arm64)",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/BitterSecurity/Vigilo"

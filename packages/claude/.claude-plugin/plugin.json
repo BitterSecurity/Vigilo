@@ -8,7 +8,7 @@
   },
   "repository": "https://github.com/BitterSecurity/Vigilo",
   "homepage": "https://github.com/BitterSecurity/Vigilo",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "keywords": [
     "security",
     "audit",
