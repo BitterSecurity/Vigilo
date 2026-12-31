@@ -73,8 +73,11 @@ cd my-solidity-project
 # Start OpenCode, or Claude Code with the plugin folder
 opencode
 
-# Start audit
+# Start an audit with the full team
 /audit
+
+# Or a quick solo audit, without the specialist agents
+/audit --quick
 
 # Generate PoC
 /poc .vigilo/findings/high/H-01-reentrancy.md

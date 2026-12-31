@@ -5,12 +5,23 @@ Orchestrates the complete audit workflow from scope resolution to final report.
 ## Usage
 
 \`\`\`
-/audit                        # Start audit on current project
+/audit                        # Start audit on current project with the full team
+/audit --quick               # Solo audit without specialist agents
 /audit [path/to/scope.txt]    # Use specific scope file
 /audit --platform=sherlock    # Set target platform (default: code4rena)
 /audit --skip-poc            # Skip PoC validation phase
 /audit --resume              # Resume interrupted audit
 \`\`\`
+
+---
+
+## Mode
+
+**Full team (default)**: Every phase uses its agents, whatever the size of the project. A small scope is never a reason to skip them: independent auditors catch what one reader misses. Do not analyze the contracts yourself.
+
+**Quick (\`--quick\`)**: Work alone. Do not call \`delegate_task\`. Do the build, recon and analysis yourself, one after the other, and write the same files. Every High and Medium finding still needs a PoC unless \`--skip-poc\` is set. State in the report that this was a quick audit without specialist auditors.
+
+Use quick mode only when the user passes \`--quick\` or clearly asks for a quick or solo audit.
 
 ---
 
@@ -276,6 +287,7 @@ Each report is copy-paste ready for target platform (default: Code4rena).
 | **NO POC WITHOUT SCENARIO** | Auditors write scenarios, main agent generates PoC |
 | **TEST PASS ≠ VALIDATED** | PoC must prove claimed impact, not just pass |
 | **AUTO-CONTINUE** | No waiting for user between phases |
+| **FULL TEAM** | Never replace the agents with your own analysis, except with --quick |
 
 ---
 

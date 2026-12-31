@@ -14,7 +14,7 @@ ${AUDIT_TEMPLATE}
 <user-request>
 $ARGUMENTS
 </user-request>`,
-    argumentHint: "[scope.txt] [--platform=code4rena|sherlock|cantina|immunefi] [--skip-poc]",
+    argumentHint: "[scope.txt] [--quick] [--platform=code4rena|sherlock|cantina|immunefi] [--skip-poc]",
   },
   poc: {
     description: "(builtin) Generate and validate PoC for a finding",

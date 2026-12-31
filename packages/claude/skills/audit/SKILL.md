@@ -5,11 +5,22 @@ description: >
   "security review", "find vulnerabilities", "Code4rena audit", or starts
   an audit workflow. Automatically executes all phases: scope → recon →
   analysis → PoC → report.
+argument-hint: "[scope.txt] [--quick]"
 ---
 
 # Smart Contract Security Audit
 
 Orchestrates the complete audit workflow from scope resolution to final report.
+
+## Mode
+
+**Full team (default)**: Every phase uses its agents, whatever the size of the project. A small scope is never a reason to skip them: independent auditors catch what one reader misses. Do not analyze the contracts yourself.
+
+**Quick (`--quick`)**: Work alone. Do not call `Task`. Do the build, recon and analysis yourself, one after the other, and write the same files. Every High and Medium finding still needs a PoC unless `--skip-poc` is set. State in the report that this was a quick audit without specialist auditors.
+
+Use quick mode only when the user passes `--quick` or clearly asks for a quick or solo audit.
+
+---
 
 ## Directory Structure
 
@@ -183,6 +194,7 @@ Each report is copy-paste ready for target platform (default: Code4rena).
 | **NO POC WITHOUT SCENARIO** | Auditors write scenarios, main agent generates PoC |
 | **TEST PASS ≠ VALIDATED** | PoC must prove claimed impact, not just pass |
 | **AUTO-CONTINUE** | No waiting for user between phases |
+| **FULL TEAM** | Never replace the agents with your own analysis, except with --quick |
 
 See [iron-laws.md](references/iron-laws.md) for complete rules.
 
