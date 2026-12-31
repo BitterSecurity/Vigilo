@@ -44,7 +44,6 @@ export function taskDuration(task: Task): string {
  */
 export class Tasks {
   private readonly tasks = new Map<string, Task>()
-  private readonly delivered = new Set<string>()
   private readonly slots: ConcurrencyManager
 
   constructor(
@@ -63,7 +62,6 @@ export class Tasks {
   }
 
   forget(sessionID: string): void {
-    this.delivered.delete(sessionID)
     for (const task of this.tasks.values()) {
       if (task.id === sessionID || task.parentID === sessionID) this.tasks.delete(task.id)
     }
@@ -81,7 +79,6 @@ export class Tasks {
     if (context.signal.aborted) stop()
     await task.done
     context.signal.removeEventListener("abort", stop)
-    if (task.status === "completed") this.delivered.add(task.id)
     return task
   }
 
@@ -112,21 +109,16 @@ export class Tasks {
     await this.ctx.session.interrupt({ sessionID: task.id, resume: false })
   }
 
-  /** The child's text since it was last prompted. */
+  /** The child's final answer to its last prompt, which is also what OpenCode reports to the parent. */
   async output(id: string): Promise<string> {
     const messages = await this.ctx.session.context({ sessionID: id })
     const start = messages.findLastIndex((message) => message.type === "user") + 1
-    return messages
-      .slice(start)
-      .flatMap((message) => (message.type === "assistant" ? message.content : []))
-      .flatMap((part) => (part.type === "text" && part.text.trim() ? [part.text] : []))
-      .join("\n\n")
-  }
-
-  /** OpenCode also reports results the tool call already returned. Returns the shortened report, or undefined. */
-  shorten(report: string): string | undefined {
-    const [, tag, id] = report.match(/^(<background-result kind="subagent" sessionID="([^"]+)"[^>]*>)/) ?? []
-    return tag && this.delivered.has(id) ? `${tag}\nThe tool call already returned this result.\n</background-result>` : undefined
+    const texts = messages.slice(start).map((message) =>
+      message.type === "assistant"
+        ? message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n\n").trim()
+        : "",
+    )
+    return texts.findLast(Boolean) ?? ""
   }
 
   /** Sends a prompt to a child session, which joins its current work if it is still running. */
@@ -140,7 +132,6 @@ export class Tasks {
   }
 
   private async start(input: TaskInput, context: V2ToolContext): Promise<Task> {
-    this.delivered.delete(input.id)
     await this.send(input, context)
     const task: Task = {
       id: input.id,

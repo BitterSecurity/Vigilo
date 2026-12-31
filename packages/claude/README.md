@@ -39,6 +39,7 @@ Pull the clone and restart Claude Code.
 | Command | Description |
 |---------|-------------|
 | `/audit` | Full security audit (Phase 1 recon + Phase 2 deep analysis) |
+| `/audit --quick` | Solo audit without specialist agents |
 | `/poc <scenario.md>` | Generate and validate Foundry PoC from attack scenario |
 
 ### Example

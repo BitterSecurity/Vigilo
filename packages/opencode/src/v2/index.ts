@@ -10,6 +10,7 @@ import { withProjectDirectory } from "../shared/project-directory"
 import { builtinTools, createSkillMcpTool, foundryTools, startBackgroundCheck } from "../tools"
 import { buildAgents, registerAgents } from "./agents"
 import { createDelegationTools } from "./delegate"
+import { Reports } from "./reports"
 import { packagedSkills, registerSkills } from "./skills"
 import { Tasks } from "./tasks"
 import { Todos, type Todo } from "./todos"
@@ -83,13 +84,14 @@ export async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
   })
 
   const tasks = new Tasks(ctx, config.background_task)
+  const reports = new Reports()
   const todos = new Todos(ctx.storage)
   const skillMcp = new SkillMcpManager()
   const loadedSkills = await withProjectDirectory(directory, getAllSkills)
   const portable = Object.entries({ ...builtinTools, ...foundryTools }).filter(([name]) => !NATIVE_TOOLS.has(name))
   const tools = [
     ...portable.map(([name, definition]) => adaptTool(name, definition, directory)),
-    ...createDelegationTools(ctx, tasks, availableModels, (id) => renamedSkills.get(id) ?? id),
+    ...createDelegationTools(ctx, tasks, reports, availableModels, (id) => renamedSkills.get(id) ?? id),
     defineTool<{ todos: Todo[] }>("todowrite", todos.spec, (args, context) => todos.write(context.sessionID, args.todos)),
   ]
   // Skills can bring their own MCP servers. The connection belongs to the calling session.
@@ -120,14 +122,7 @@ export async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
     for (const name of Object.keys(event.tools)) {
       if (!canUse(name, event.agent, agents.has(event.agent))) delete event.tools[name]
     }
-    event.messages = event.messages.map((message) => {
-      if (message.role !== "user") return message
-      const content = message.content.map((part) => {
-        const text = part.type === "text" ? tasks.shorten(part.text) : undefined
-        return text === undefined ? part : { ...part, text }
-      })
-      return Object.assign(Object.create(Object.getPrototypeOf(message)), message, { content })
-    }) as typeof event.messages
+    if (agents.has(event.agent)) event.messages = reports.dedupe(event.sessionID, event.messages)
     const options = agents.get(event.agent)?.options
     if (options?.temperature !== undefined) event.options.temperature = options.temperature
     if (options?.topP !== undefined) event.options.topP = options.topP
@@ -175,6 +170,7 @@ export async function setup(ctx: Plugin.Context): Promise<() => Promise<void>> {
         continue
       }
       tasks.forget(sessionID)
+      reports.forget(sessionID)
       await rules?.event({ event: { type: "session.deleted", properties: { info: { id: sessionID } } } })
       await Promise.all([todos.forget(sessionID), skillMcp.disconnectSession(sessionID)])
     }

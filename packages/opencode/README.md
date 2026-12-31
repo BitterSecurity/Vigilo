@@ -93,6 +93,7 @@ go install golang.org/x/tools/gopls@latest
 | Command | Description |
 |---------|-------------|
 | `/audit` | Start full security audit workflow |
+| `/audit --quick` | Solo audit without specialist agents |
 | `/poc <finding.md>` | Generate and validate PoC for a finding |
 
 ### Example

@@ -101,27 +101,13 @@ describe("Tasks", () => {
     expect(await run).toMatchObject({ status: "error", error: "quota exceeded" })
   })
 
-  test("output holds only the text since the last prompt", async () => {
+  test("output is the final answer to the last prompt", async () => {
     const { ctx, children } = fakeOpenCode()
     const tasks = new Tasks(ctx)
     const run = tasks.run(input("a"), context())
     await tick()
     children.get("a")!.finish()
     await run
-    expect(await tasks.output("a")).toBe("part one\n\npart two")
-  })
-
-  test("shortens only reports whose result was already returned", async () => {
-    const { ctx, children } = fakeOpenCode()
-    const tasks = new Tasks(ctx)
-    const report = (id: string) => `<background-result kind="subagent" sessionID="${id}" state="completed">\nlong\n</background-result>`
-    const run = tasks.run(input("a"), context())
-    await tasks.launch(input("b"), context())
-    children.get("a")!.finish()
-    children.get("b")!.finish()
-    await run
-    expect(tasks.shorten(report("a"))).not.toContain("long")
-    expect(tasks.shorten(report("b"))).toBeUndefined()
-    expect(tasks.shorten("a normal message")).toBeUndefined()
+    expect(await tasks.output("a")).toBe("part two")
   })
 })

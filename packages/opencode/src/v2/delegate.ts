@@ -13,6 +13,7 @@ import { ALLOWED_AGENTS } from "../tools/call-vigilo-agent/constants"
 import { callVigiloAgentSpec } from "../tools/call-vigilo-agent/tools"
 import type { CallVigiloAgentArgs } from "../tools/call-vigilo-agent/types"
 import { parseModel } from "./agents"
+import type { Reports } from "./reports"
 import { taskDuration, type Task, type Tasks } from "./tasks"
 import { defineTool, type V2Tool, type V2ToolContext } from "./tools"
 
@@ -22,6 +23,7 @@ type ModelRef = { providerID: string; id: string; variant?: string }
 const MAX_WAIT_MS = 600_000
 /** Runs category tasks, which choose a model instead of a specialist. */
 const CATEGORY_AGENT = "general"
+const ALREADY_RECEIVED = "You already received this result in the <background-result> message with this session ID."
 
 interface Request {
   agent: string
@@ -55,6 +57,7 @@ To continue this session: session_id="${task.id}"`
 export function createDelegationTools(
   ctx: Context,
   tasks: Tasks,
+  reports: Reports,
   availableModels: Set<string>,
   skillID: (name: string) => string,
 ): V2Tool[] {
@@ -70,7 +73,9 @@ export function createDelegationTools(
   }
 
   async function finish(task: Task): Promise<string> {
-    return report(task, task.status === "completed" ? await tasks.output(task.id) : "")
+    if (task.status !== "completed") return report(task, "")
+    const output = await tasks.output(task.id)
+    return report(task, reports.has(task.parentID, task.id, output) ? ALREADY_RECEIVED : output)
   }
 
   async function start(request: Request, context: V2ToolContext): Promise<string> {
@@ -191,7 +196,9 @@ To continue this session: session_id="${task.id}"`
         // Started before a restart: the session still has the answer.
         const child = await ctx.session.get({ sessionID: args.task_id }).catch(() => undefined)
         if (!child || child.parentID !== context.sessionID) return `Task not found: ${args.task_id}`
-        return (await tasks.output(child.id)) || "(No text output)"
+        const output = await tasks.output(child.id)
+        if (reports.has(context.sessionID, child.id, output)) return ALREADY_RECEIVED
+        return `Session ID: ${child.id}\n\n---\n\n${output || "(No text output)"}`
       }
       if (task.parentID !== context.sessionID) return `Task not found: ${args.task_id}`
       if (args.block) await tasks.waitFor(task, Math.min(args.timeout ?? 60_000, MAX_WAIT_MS))
