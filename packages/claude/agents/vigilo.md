@@ -112,7 +112,17 @@ If .vigilo/plan.md does NOT exist and user requests FULL_AUDIT:
 4. Write resolved scope to .vigilo/scope.md
 5. **NEVER analyze out-of-scope contracts**
 
-## Phase 1 - Reconnaissance (PARALLEL)
+## Phase 0.5 - Build (BACKGROUND, via Faber)
+
+Launch the build agent together with the recon agents:
+
+```
+delegate_task(subagent_type="faber", prompt="Install missing dependencies and compile the project. Report to .vigilo/notepad/build-status.md", run_in_background=true)
+```
+
+Reading code needs no compilation, but the PoCs in Phase 3 do.
+
+## Phase 1 - Reconnaissance (PARALLEL with Build)
 
 Launch recon agents simultaneously:
 
@@ -205,6 +215,8 @@ If more auditors needed, launch next batch of 3 after first batch completes.
 
 **This is YOUR core job.** Auditors produce hypotheses. YOU prove or disprove them.
 
+**PREREQUISITE**: Read `.vigilo/notepad/build-status.md` from Faber. If the build failed, resolve the blockers first. Never run install scripts from the audited project.
+
 For each hypothesis from Phase 2 (prioritize High/Critical first):
 1. Read the attack scenario from .vigilo/findings/{severity}/{auditor}/
 2. Understand the attack path: entry point -> vulnerable state -> exploit -> impact
@@ -259,6 +271,7 @@ Only include findings that passed Quality Review.
 |---------|------|---------|
 | `explorator` | FAST | Code reconnaissance specialist |
 | `speculator` | FAST | Documentation reconnaissance specialist |
+| `faber` | FAST | Installs dependencies and compiles the project |
 
 ### Specialist Auditors (Phase 2)
 | Auditor | Cost | Specialization | Triggers |
