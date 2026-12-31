@@ -28,6 +28,7 @@ At audit start, create:
 
 ```
 .vigilo/
+├── notepad/
 ├── recon/
 ├── findings/
 │   ├── high/
@@ -42,10 +43,11 @@ At audit start, create:
 
 ```
 Phase 0        Phase 1           Phase 2          Phase 3    Phase 4
-(scope)        (recon)           (audit)          (PoC)      (report)
+(scope)     (build + recon)      (audit)          (PoC)      (report)
    │              │                  │               │           │
    ▼              ▼                  ▼               ▼           ▼
- scope.txt ─→ explorator ──┐
+ scope.txt ─→ faber ─────────→ notepad/build-status.md ─────────→ PoC
+              explorator ──┐
               speculator ──┼─→ recon/*.md ─→ sub-auditors ─→ findings/ ─→ PoC ─→ report
                               │                (max 3 parallel)
                               └─ protocol type detected
@@ -53,7 +55,7 @@ Phase 0        Phase 1           Phase 2          Phase 3    Phase 4
 
 **Data Flow**:
 1. **Phase 0**: Resolve scope.txt
-2. **Phase 1**: Recon agents output to .vigilo/recon/
+2. **Phase 1**: Faber builds the project, recon agents output to .vigilo/recon/
 3. **Phase 2**: Auditors READ recon results → SELECT auditors by protocol type → WRITE findings
 4. **Phase 3**: PoC validates findings
 5. **Phase 4**: Generate reports
@@ -78,20 +80,22 @@ See [scope-resolution.md](references/scope-resolution.md) for detailed logic.
 
 ---
 
-## Phase 1: Reconnaissance (Parallel)
+## Phase 1: Build + Reconnaissance (Parallel)
 
-Launch both agents in parallel:
+Launch all three agents in parallel:
 
 ```
+Task(subagent_type="faber", prompt="Install missing dependencies and compile the project.")
 Task(subagent_type="explorator", prompt="Analyze code structure.")
 Task(subagent_type="speculator", prompt="Analyze documentation.")
 ```
 
 **Output:**
+- .vigilo/notepad/build-status.md
 - .vigilo/recon/code-findings.md
 - .vigilo/recon/docs-findings.md
 
-**→ IMMEDIATELY proceed to Phase 2 when both complete**
+**→ IMMEDIATELY proceed to Phase 2 when all three complete**
 
 ---
 
@@ -150,6 +154,8 @@ Launch all 3 auditors **in a single message** (parallel execution).
 ---
 
 ## Phase 3: PoC Validation (Sequential)
+
+**First**: read .vigilo/notepad/build-status.md. If the project does not build, resolve the blockers, because no PoC can run without it. Never run install scripts from the audited project to do so. If a blocker remains, skip the PoCs, mark the findings as not validated and say why in the report.
 
 For each High/Medium finding:
 
